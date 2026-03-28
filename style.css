@@ -1,0 +1,393 @@
+/* ================================================================
+   PERIYASWAMY — Developer Portfolio
+   Sticky card stack pattern — exactly like example.webm
+================================================================ */
+
+:root {
+  --bg:        #e8e8e3;
+  --card:      #ffffff;
+  --ink:       #1a1a1a;
+  --muted:     #999993;
+  --accent:    #d4820a;
+  --accent2:   #e8940c;
+  --dark:      #1a1a1a;
+  --nav-h:     60px;
+  --side:      clamp(40px, 6vw, 90px);
+  --radius:    20px;
+  --card-w:    clamp(200px, 24vw, 300px);
+  --font-disp: 'Barlow Condensed', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-hand: 'Caveat', cursive;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+
+
+/* ── LOADER ──────────────────────────────────────────────────── */
+#loader {
+  position: fixed; inset: 0;
+  background: #111;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 32px; z-index: 9999;
+  transition: opacity .6s ease, visibility .6s ease;
+}
+#loader.out { opacity: 0; visibility: hidden; pointer-events: none; }
+#loader-word {
+  font-size: clamp(50px, 16vw, 100px);
+  font-weight: 900; color: #f0f0ee;
+  letter-spacing: 3px; line-height: 1;
+  transition: opacity .15s ease, transform .15s ease;
+}
+#loader-word.swap { opacity: 0; transform: translateY(-14px); }
+.lf-0 { font-family: 'Bebas Neue', sans-serif; }
+.lf-1 { font-family: 'Caveat', cursive; letter-spacing: 2px; }
+.lf-2 { font-family: 'Playfair Display', serif; }
+.lf-3 { font-family: 'Space Mono', monospace; font-size: clamp(20px,10vw,70px) !important; }
+.lf-4 { font-family: 'Righteous', sans-serif; }
+.lf-5 { font-family: 'Abril Fatface', serif; }
+.lf-6 { font-family: 'Barlow Condensed', sans-serif; }
+.lf-7 { font-family: 'Inter', sans-serif; font-weight: 300; letter-spacing: 8px; }
+.l-sep { opacity: .3; }
+
+
+/* ── SIDE TAB ────────────────────────────────────────────────── */
+.side-tab {
+  position: fixed; left: 0; top: 50%;
+  transform: translateY(-50%);
+  background: var(--dark); color: #fff;
+  display: flex; flex-direction: column;
+  align-items: center; padding: 12px 8px; gap: 8px;
+  z-index: 500; border-radius: 0 6px 6px 0;
+}
+.side-letter { font-family: var(--font-disp); font-size: 15px; font-weight: 900; }
+.side-text { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; writing-mode: vertical-rl; transform: rotate(180deg); color: rgba(255,255,255,.45); white-space: nowrap; }
+
+
+/* ── BOTTOM NAV ──────────────────────────────────────────────── */
+#bottom-nav {
+  position: fixed; bottom: 16px;
+  left: 50%; transform: translateX(-50%);
+  background: var(--dark); border-radius: 50px;
+  height: var(--nav-h); padding: 0 8px;
+  display: flex; align-items: center;
+  z-index: 1000;
+  box-shadow: 0 8px 32px rgba(0,0,0,.28);
+  min-width: min(560px, 93vw);
+}
+.nav-home { width: 42px; height: 42px; background: rgba(255,255,255,.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; transition: background .2s; margin-right: 6px; }
+.nav-home:hover { background: rgba(255,255,255,.2); }
+.nav-links { display: flex; flex: 1; justify-content: center; gap: clamp(8px,2.5vw,28px); }
+.nav-link-item { display: flex; flex-direction: column; overflow: hidden; height: 1.2em; color: rgba(255,255,255,.55); font-size: 13px; font-weight: 500; transition: color .25s; cursor: pointer; }
+.nav-link-item:hover, .nav-link-item.active { color: #fff; }
+.nav-text-top, .nav-text-bot { display: block; line-height: 1.2em; transition: transform .28s cubic-bezier(.4,0,.2,1); }
+.nav-link-item:hover .nav-text-top, .nav-link-item:hover .nav-text-bot,
+.nav-link-item.active .nav-text-top, .nav-link-item.active .nav-text-bot { transform: translateY(-100%); }
+.nav-cta { background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; padding: 0 22px; height: 42px; border-radius: 50px; flex-shrink: 0; margin-left: 6px; display: flex; flex-direction: column; overflow: hidden; transition: background .2s; }
+.nav-cta:hover { background: var(--accent2); }
+.nav-cta .nav-text-top, .nav-cta .nav-text-bot { display: block; line-height: 42px; transition: transform .28s cubic-bezier(.4,0,.2,1); }
+.nav-cta:hover .nav-text-top, .nav-cta:hover .nav-text-bot { transform: translateY(-100%); }
+
+
+/* ── PAGE ────────────────────────────────────────────────────── */
+#page { padding-bottom: calc(var(--nav-h) + 40px); }
+#page.hidden { opacity: 0; pointer-events: none; }
+#page.visible { opacity: 1; transition: opacity .7s ease; }
+
+
+/* ════════════════════════════════════════════════════════════════
+   STICKY PHOTO CARD
+   Floats on the right side from hero through about.
+   JS positions it absolutely so it spans the right sections.
+════════════════════════════════════════════════════════════════ */
+#sticky-card-wrap {
+  position: absolute;
+  right: var(--side);
+  width: var(--card-w);
+  z-index: 200;
+  pointer-events: none;
+}
+.flip-card {
+  position: sticky;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--card-w);
+  aspect-ratio: 3/4;
+  perspective: 1000px;
+  border-radius: var(--radius);
+  pointer-events: auto;
+}
+.flip-inner {
+  width: 100%; height: 100%;
+  position: relative; transform-style: preserve-3d;
+  transition: transform .85s cubic-bezier(.4,0,.2,1);
+  border-radius: var(--radius);
+}
+.flip-inner.flipped { transform: rotateY(180deg); }
+.flip-front, .flip-back {
+  position: absolute; inset: 0;
+  border-radius: var(--radius); overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,.18);
+}
+.flip-front { background: #c0bfba; }
+.photo-placeholder { width: 100%; height: 100%; background: linear-gradient(160deg, #b8b8b4, #8a8a86); display: flex; align-items: center; justify-content: center; }
+.photo-placeholder span { font-family: var(--font-disp); font-size: clamp(60px,9vw,100px); font-weight: 900; color: rgba(255,255,255,.22); }
+.flip-back { background: var(--dark); transform: rotateY(180deg); display: flex; align-items: center; justify-content: center; }
+.flip-back-content { text-align: center; padding: 24px; }
+.flip-back-name { font-family: var(--font-disp); font-size: clamp(28px,5vw,52px); font-weight: 900; color: #f0f0ee; line-height: 1; margin-bottom: 16px; letter-spacing: 1px; }
+.flip-back-role { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--accent); }
+
+
+/* ── HERO ────────────────────────────────────────────────────── */
+#hero {
+  position: relative; min-height: 100vh;
+  padding: 0 var(--side); overflow: hidden;
+}
+.hex-bg {
+  position: absolute; inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg,   transparent, transparent 28px, rgba(0,0,0,.032) 28px, rgba(0,0,0,.032) 29px),
+    repeating-linear-gradient(60deg,  transparent, transparent 28px, rgba(0,0,0,.032) 28px, rgba(0,0,0,.032) 29px),
+    repeating-linear-gradient(120deg, transparent, transparent 28px, rgba(0,0,0,.032) 28px, rgba(0,0,0,.032) 29px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.65) 0%, transparent 80%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.65) 0%, transparent 80%);
+  pointer-events: none;
+}
+.hero-inner {
+  display: grid;
+  grid-template-columns: minmax(250px, 1fr) var(--card-w);
+  gap: 40px;
+  min-height: 100vh;
+  align-items: center;
+  padding: 80px 0;
+  margin: 0 auto;
+  max-width: calc(var(--card-w) + 900px); /* keep centered and not too wide */
+}
+.hero-right-spacer { width: var(--card-w); }
+.hero-left { display: flex; flex-direction: column; justify-content: center; }
+.hero-label-top { font-size: 13px; color: var(--muted); letter-spacing: .5px; margin-bottom: 20px; }
+.hero-name { font-family: var(--font-disp); font-size: clamp(56px,11vw,150px); font-weight: 900; line-height: .9; letter-spacing: -1px; color: var(--ink); margin-bottom: 20px; }
+.hero-role { font-family: var(--font-disp); font-size: clamp(20px,3vw,36px); font-weight: 700; color: var(--accent); letter-spacing: 2px; margin-bottom: 24px; }
+.hero-tagline { font-size: 15px; line-height: 1.75; color: var(--muted); font-weight: 300; margin-bottom: 32px; max-width: 340px; }
+.hero-location { font-size: 12px; color: var(--muted); letter-spacing: .5px; }
+#hero-clock { font-variant-numeric: tabular-nums; }
+
+
+/* ════════════════════════════════════════════════════════════════
+   SKILLS — STICKY CARD STACK (exactly like example.webm)
+
+   HOW IT WORKS:
+   Each .skill-card has position:sticky with a unique top value.
+   As you scroll, card 1 sticks at the top. Card 2 scrolls up
+   and slides UNDER card 1 (lower z-index? No — card 1 is visually
+   on top because it was seen first, but card 2 needs to appear
+   IN FRONT as the new card).
+
+   Actually from the video: the NEW card (card 2) slides UP from
+   below and covers card 1. Card 1 peeks out at the top edge.
+   This means HIGHER index cards have HIGHER z-index.
+
+   Each card sticks at the same top value (e.g. 80px) but
+   the previous card's top shrinks — creating the peekaboo effect.
+
+   The exact pattern:
+   - Card 1: sticky top: 80px, z-index: 1
+   - Card 2: sticky top: 80px, z-index: 2  ← covers card 1
+   - Card 3: sticky top: 80px, z-index: 3  ← covers card 2
+   - Card 4: sticky top: 80px, z-index: 4  ← covers card 3
+
+   We add a slight scale transform to peeking cards so they
+   look smaller = depth illusion (like the video).
+   JS adds a class to each card as it becomes the active top card.
+════════════════════════════════════════════════════════════════ */
+#skills {
+  padding: 0 var(--side);
+  min-height: auto;
+}
+
+.skills-inner {
+  width: calc(100% - var(--card-w) - 60px);
+  max-width: 680px;
+  margin: 0 auto;
+  /* NOT sticky — just a width container */
+}
+
+.skills-header {
+  /* THIS is the sticky element — sticks to viewport top */
+  position: sticky;
+  top: calc(0px - var(--header-offset, 0px));
+  z-index: 100;
+  /* Covers content scrolling behind it */
+  background: var(--bg);
+  padding: 60px 0 32px;
+}
+
+.section-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; font-style: italic; margin-bottom: 12px; }
+.section-title { font-size: clamp(28px,5vw,52px); font-weight: 700; margin-bottom: 10px; }
+.accent { color: var(--accent); }
+.section-sub { font-size: 14px; color: var(--muted); line-height: 1.65; max-width: 440px; }
+
+/*
+  The card stack container.
+  We give it enough padding-bottom so the last card can fully unstick
+  before the About section starts.
+*/
+.skill-stack {
+  position: relative;
+  /* padding-bottom gives breathing room after last card sticks */
+  padding-bottom: 80px;
+}
+
+/*
+  Each skill card:
+  - position: sticky so it sticks as you scroll past it
+  - top: set by CSS variable --stack-top (set per card in HTML)
+  - z-index: set by CSS variable --stack-z (later cards are higher)
+  - margin-bottom: negative so next card overlaps this one
+*/
+.skill-card {
+  position: sticky;
+  /* 
+    Each card sticks at the same top offset from viewport top.
+    The video shows cards at ~80px from top of viewport.
+  */
+  top: calc(var(--hh, 200px) + var(--stack-i, 0) * 12px);
+  /* Later cards sit on top of earlier ones — above header (z-index: 100) */
+  z-index: calc(101 + var(--stack-i, 0));
+
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 32px 40px;
+  width: 100%;
+  /* Negative margin pulls next card up so it overlaps this one */
+  margin-bottom: 25px;
+
+  /* Smooth transition for scale/shadow when being covered */
+  transition: transform .4s ease, box-shadow .4s ease, opacity .3s ease;
+
+  /* Individual tilt from data-tilt attribute — set by JS */
+  --tilt: 0deg;
+  transform: rotate(var(--tilt));
+  transform-origin: center bottom;
+
+  box-shadow: 0 8px 40px rgba(0,0,0,.10);
+}
+
+/*
+  When a card is "buried" (a later card is on top of it),
+  JS adds .buried class — slight scale down + shadow change
+  to show it's below the stack.
+*/
+.skill-card.buried {
+  transform: rotate(var(--tilt)) scale(0.97) translateY(-8px);
+  box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  opacity: 0.85;
+}
+
+.skill-card-tag   { font-family: var(--font-hand); font-size: 15px; color: var(--muted); margin-bottom: 10px; }
+.skill-card-title { font-size: 24px; font-weight: 700; margin-bottom: 14px; }
+.skill-card-desc  { font-size: 14px; line-height: 1.7; color: var(--muted); margin-bottom: 16px; }
+.skill-card-list  { list-style: disc; padding-left: 20px; }
+.skill-card-list li { font-size: 13px; color: var(--muted); line-height: 1.9; }
+
+
+/* ── ABOUT ───────────────────────────────────────────────────── */
+#about { padding: 100px var(--side) 0; }
+
+/* Shared centred content wrapper — same for about + projects */
+.content-wrap { max-width: 900px; margin: 0 auto; }
+
+.about-wrap {
+  max-width: 900px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 240px;
+  gap: 60px; align-items: start; padding-bottom: 60px;
+}
+.about-title { font-size: clamp(28px,4.5vw,50px); font-weight: 700; line-height: 1.15; margin-bottom: 12px; }
+.about-role { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+.about-bio { font-size: 15px; line-height: 1.8; color: #555; margin-bottom: 12px; }
+.about-bio strong { color: var(--ink); font-weight: 600; }
+.about-btns { display: flex; gap: 12px; flex-wrap: wrap; margin: 24px 0 20px; }
+.btn-primary { background: var(--accent); color: #fff; padding: 11px 22px; border-radius: 50px; font-size: 13px; font-weight: 500; transition: background .2s, transform .15s; }
+.btn-primary:hover { background: var(--accent2); transform: scale(1.03); }
+.btn-ghost { border: 1.5px solid #ccc; color: var(--ink); padding: 11px 22px; border-radius: 50px; font-size: 13px; transition: border-color .2s; }
+.btn-ghost:hover { border-color: var(--ink); }
+.about-rating { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.stars { color: var(--accent); font-size: 16px; letter-spacing: 2px; }
+.rating-text { font-size: 12px; color: var(--muted); }
+.about-socials { display: flex; gap: 10px; }
+.social-icon { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid #ddd; display: flex; align-items: center; justify-content: center; color: var(--ink); transition: border-color .2s, background .2s; }
+.social-icon:hover { border-color: var(--ink); background: rgba(0,0,0,.04); }
+.about-photo { padding-top: 60px; }
+.about-photo-frame { width: 100%; aspect-ratio: 3/4; border-radius: 14px; background: linear-gradient(160deg, #c8c8c4, #a0a09c); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.about-photo-frame span { font-family: var(--font-disp); font-size: 80px; font-weight: 900; color: rgba(255,255,255,.2); }
+.stats-ticker { border-top: 1px solid rgba(0,0,0,.1); padding: 16px 0; overflow: hidden; white-space: nowrap; }
+.ticker-inner { display: inline-flex; animation: scroll-ticker 32s linear infinite; }
+.ticker-inner span { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); padding-right: 16px; }
+
+
+/* ── PROJECTS ────────────────────────────────────────────────── */
+#projects { padding: 80px var(--side); background: rgba(255,255,255,.3); }
+.projects-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 28px; margin-top: 32px; }
+.project-card { background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.08); transition: transform .25s, box-shadow .25s; }
+.project-card:hover { transform: translateY(-6px); box-shadow: 0 14px 36px rgba(0,0,0,.13); }
+.project-card-top { height: 160px; display: flex; align-items: center; justify-content: center; }
+.pc-blue   { background: linear-gradient(135deg,#4f7cff,#7b9fff); }
+.pc-warm   { background: linear-gradient(135deg,#d4820a,#f0a832); }
+.pc-green  { background: linear-gradient(135deg,#22a06b,#48c896); }
+.pc-purple { background: linear-gradient(135deg,#7c3aed,#a78bfa); }
+.project-emoji { font-size: 3rem; }
+.project-card-body { padding: 22px 26px 28px; }
+.project-card-body h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.project-card-body p { font-size: 13px; color: var(--muted); line-height: 1.65; margin-bottom: 14px; }
+.project-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.project-tags span { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); background: rgba(212,130,10,.1); padding: 3px 10px; border-radius: 50px; font-weight: 500; }
+.project-link { font-size: 13px; font-weight: 500; color: var(--ink); border-bottom: 1px solid currentColor; padding-bottom: 1px; transition: color .2s; }
+.project-link:hover { color: var(--accent); }
+
+
+/* ── CONTACT ─────────────────────────────────────────────────── */
+#contact { padding: 80px var(--side) 0; position: relative; overflow: hidden; text-align: center; }
+.contact-ghost-name { font-family: var(--font-disp); font-size: clamp(52px,12vw,160px); font-weight: 900; letter-spacing: -2px; color: transparent; -webkit-text-stroke: 1.5px rgba(0,0,0,.07); white-space: nowrap; position: absolute; top: 16px; left: 50%; transform: translateX(-50%); pointer-events: none; user-select: none; }
+.contact-marquee { overflow: hidden; white-space: nowrap; border-top: 1px solid rgba(0,0,0,.1); border-bottom: 1px solid rgba(0,0,0,.1); padding: 18px 0; position: relative; z-index: 1; margin-top: 110px; }
+.marquee-inner { display: inline-flex; animation: scroll-ticker 16s linear infinite; }
+.marquee-inner span { font-size: clamp(18px,3.5vw,44px); font-weight: 700; color: var(--ink); letter-spacing: 1px; }
+.contact-details { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 56px 0 48px; position: relative; z-index: 1; }
+.contact-detail-link { font-size: clamp(13px,2vw,16px); color: var(--ink); transition: color .2s; }
+.contact-detail-link:hover { color: var(--accent); }
+.contact-footer { border-top: 1px solid rgba(0,0,0,.1); padding: 22px var(--side); display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+
+
+/* ── ANIMATIONS ──────────────────────────────────────────────── */
+@keyframes scroll-ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s ease; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+
+/* ── RESPONSIVE ──────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  #sticky-card-wrap { display: none; }
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-right-spacer { display: none; }
+  .hero-name { font-size: clamp(44px,14vw,80px); }
+  .skills-inner { width: 100%; }
+  .about-wrap { grid-template-columns: 1fr; }
+  .about-photo { display: none; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .nav-links { gap: 10px; }
+  .nav-cta { padding: 0 14px; font-size: 12px; }
+  .contact-ghost-name { display: none; }
+  .contact-footer { flex-direction: column; gap: 6px; align-items: center; }
+}
