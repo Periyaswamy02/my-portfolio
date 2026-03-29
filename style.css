@@ -13,7 +13,7 @@
   --dark:      #1a1a1a;
   --nav-h:     60px;
   --side:      clamp(40px, 6vw, 90px);
-  --radius:    20px;
+  --radius:    35px;
   --card-w:    clamp(200px, 24vw, 300px);
   --font-disp: 'Barlow Condensed', sans-serif;
   --font-body: 'Inter', sans-serif;
@@ -211,14 +211,17 @@ ul { list-style: none; }
    JS adds a class to each card as it becomes the active top card.
 ════════════════════════════════════════════════════════════════ */
 #skills {
-  padding: 0 var(--side);
+  display: grid; grid-template-columns: 1fr 240px;
+  align-items: start; padding-left: 30px;
   min-height: auto;
 }
 
 .skills-inner {
+  
   width: calc(100% - var(--card-w) - 60px);
-  max-width: 680px;
-  margin: 0 auto;
+  max-width: 550px;
+  margin: 10px auto;
+  
   /* NOT sticky — just a width container */
 }
 
@@ -227,15 +230,16 @@ ul { list-style: none; }
   position: sticky;
   top: calc(0px - var(--header-offset, 0px));
   z-index: 100;
+  
   /* Covers content scrolling behind it */
   background: var(--bg);
   padding: 60px 0 32px;
 }
 
-.section-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; font-style: italic; margin-bottom: 12px; }
-.section-title { font-size: clamp(28px,5vw,52px); font-weight: 700; margin-bottom: 10px; }
+.section-label { font-size: 16px; color: var(--muted); letter-spacing: 1px; font-style: italic; margin-bottom: 12px;margin-top: 60px;}
+.section-title { font-size: clamp(28px,15vw,52px); font-weight: 700; margin-bottom: 20px; }
 .accent { color: var(--accent); }
-.section-sub { font-size: 14px; color: var(--muted); line-height: 1.65; max-width: 440px; }
+.section-sub { font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 440px; margin-bottom: 0px; }
 
 /*
   The card stack container.
@@ -270,7 +274,7 @@ ul { list-style: none; }
   padding: 32px 40px;
   width: 100%;
   /* Negative margin pulls next card up so it overlaps this one */
-  margin-bottom: 25px;
+  margin-bottom: 100px;
 
   /* Smooth transition for scale/shadow when being covered */
   transition: transform .4s ease, box-shadow .4s ease, opacity .3s ease;
@@ -294,11 +298,12 @@ ul { list-style: none; }
   opacity: 0.85;
 }
 
-.skill-card-tag   { font-family: var(--font-hand); font-size: 15px; color: var(--muted); margin-bottom: 10px; }
-.skill-card-title { font-size: 24px; font-weight: 700; margin-bottom: 14px; }
-.skill-card-desc  { font-size: 14px; line-height: 1.7; color: var(--muted); margin-bottom: 16px; }
+.skill-card-tag   { font-family: var(--font-hand); font-size: 17px; color: var(--muted); margin-bottom: 10px; }
+.skill-card-title { font-size: 38px; font-weight: 700; margin-bottom: 25px; }
+.skill-card-desc  { font-size: 16px; line-height: 1.7; color: var(--muted); margin-bottom: 16px; }
 .skill-card-list  { list-style: disc; padding-left: 20px; }
-.skill-card-list li { font-size: 13px; color: var(--muted); line-height: 1.9; }
+.skill-card-list li { font-size: 15px; color: var(--muted); line-height: 1.9; }
+
 
 
 /* ── ABOUT ───────────────────────────────────────────────────── */
@@ -391,3 +396,20 @@ ul { list-style: none; }
   .contact-ghost-name { display: none; }
   .contact-footer { flex-direction: column; gap: 6px; align-items: center; }
 }
+
+.bottom-box {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 180px;
+  background: inherit;
+  backdrop-filter: blur(40px);
+  mask-image: linear-gradient(to top, white 25%, transparent  100%);
+  pointer-events: none;
+  z-index: 999;
+}
+
+
+
+
