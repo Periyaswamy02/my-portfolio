@@ -263,3 +263,9 @@ function afterLoad() {
     updateBuried();
   });
 }
+
+function copy() {
+  CopyText = "periyaswamy196@gmail.com"
+  navigator.clipboard.writeText(CopyText);
+  alert("Email Copied to Clipboard: " + CopyText);
+}
